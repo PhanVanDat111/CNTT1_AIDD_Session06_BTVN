@@ -10,5 +10,5 @@
 8. Thẻ lịch hiện nội dung, phòng, ngày, giờ và nhãn “Đã đặt” màu xanh hoặc “Đã hủy” màu xám. Chỉ lịch đã đặt có nút “Hủy lịch” viền đỏ.
 9. Hỏi xác nhận trước khi hủy. Từ chối phải giữ nguyên lịch.
 10. Xác nhận hủy chỉ đổi trạng thái, giữ dòng trong SQLite và thẻ “Đã hủy” sau khi tải lại. Giờ vừa hủy hết bận và đặt lại được.
-11. Dùng tiếng Việt cho thông báo thành công, lỗi và xác nhận.
+11. Dùng tiếng Việt cho thông báo thành công, lỗi và xác nhận. Nếu nội dung trống hoặc chỉ gồm khoảng trắng, báo lỗi và không tạo lịch.
 12. Không có thao tác thêm, sửa hoặc xóa phòng.

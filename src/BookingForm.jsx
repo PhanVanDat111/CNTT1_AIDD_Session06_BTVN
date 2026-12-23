@@ -2,10 +2,13 @@ import {useState} from 'react';
 import {api, DateField} from './shared.jsx';
 
 export default function BookingForm({rooms, roomId, date}) {
-  const [form, setForm] = useState({roomId, owner: 'Nam', title: '', date, startTime: '09:00', endTime: '10:00'});
+  const [form, setForm] = useState({roomId, title: '', date, startTime: '09:00', endTime: '10:00'});
   const [message, setMessage] = useState('');
 
-  const field = (name) => ({value: form[name], onChange: (event) => setForm({...form, [name]: event.target.value})});
+  const field = (name) => ({value: form[name], onChange: (event) => {
+    setMessage('');
+    setForm({...form, [name]: event.target.value});
+  }});
 
   const submit = async (event) => {
     event.preventDefault();

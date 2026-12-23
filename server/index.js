@@ -32,9 +32,23 @@ createServer(async (request, response) => {
   }
   if (request.method === 'POST' && url.pathname === '/api/bookings') {
     let raw = '';
+    request.setEncoding('utf8');
     for await (const chunk of request) raw += chunk;
-    const {roomId, owner, title, date, startTime, endTime} = JSON.parse(raw);
-    if (!roomId || !owner || !title || !date || !startTime || !endTime || endTime <= startTime) {
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
+    }
+    const {roomId, title, date, startTime, endTime} = data ?? {};
+    if (typeof title !== 'string' || !title.trim()) {
+      return send(response, 400, {error: 'Vui lòng nhập nội dung cuộc họp.'});
+    }
+    const validTime = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+    if (!['number', 'string'].includes(typeof roomId) || !db.prepare('SELECT id FROM rooms WHERE id = ?').get(roomId)
+        || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
+        || new Date(date).toISOString().slice(0, 10) !== date
+        || !validTime(startTime) || !validTime(endTime) || endTime <= startTime) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
     const clash = db
@@ -42,7 +56,7 @@ createServer(async (request, response) => {
       .get(roomId, date, endTime, startTime);
     if (clash) return send(response, 409, {error: 'Phòng đã có người đặt trong giờ này'});
     db.prepare('INSERT INTO bookings (room_id, owner, title, date, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)').run(
-      roomId, owner, title, date, startTime, endTime,
+      roomId, 'Nam', title.trim(), date, startTime, endTime,
     );
     return send(response, 201, {ok: true});
   }
