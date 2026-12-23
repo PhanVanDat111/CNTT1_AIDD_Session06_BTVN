@@ -1,34 +1,31 @@
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
+import {api, DateField} from './shared.jsx';
 
-const empty = {roomId: '1', owner: 'Nam', title: '', date: '2026-12-16', startTime: '09:00', endTime: '10:00'};
-
-export default function BookingForm() {
-  const [rooms, setRooms] = useState([]);
-  const [form, setForm] = useState(empty);
+export default function BookingForm({rooms, roomId, date}) {
+  const [form, setForm] = useState({roomId, owner: 'Nam', title: '', date, startTime: '09:00', endTime: '10:00'});
   const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    fetch('/api/rooms').then((response) => response.json()).then(setRooms);
-  }, []);
 
   const field = (name) => ({value: form[name], onChange: (event) => setForm({...form, [name]: event.target.value})});
 
   const submit = async (event) => {
     event.preventDefault();
-    const response = await fetch('/api/bookings', {method: 'POST', body: JSON.stringify(form)});
-    const result = await response.json();
-    setMessage(response.ok ? 'Đã đặt phòng' : result.error);
+    try {
+      await api('/api/bookings', {method: 'POST', body: JSON.stringify(form)});
+      setMessage('Đã đặt phòng');
+    } catch (error) {
+      setMessage(error.message);
+    }
   };
 
   return (
     <form onSubmit={submit}>
       <label>Phòng <select {...field('roomId')}>{rooms.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label>
       <label>Nội dung <input {...field('title')} /></label>
-      <label>Ngày <input type="date" {...field('date')} /></label>
-      <label>Từ <input type="time" {...field('startTime')} /></label>
-      <label>Đến <input type="time" {...field('endTime')} /></label>
+      <DateField {...field('date')} />
+      <label className="time">Từ <input type="time" {...field('startTime')} /></label>
+      <label className="time">Đến <input type="time" {...field('endTime')} /></label>
       <button>Đặt phòng</button>
-      <p>{message}</p>
+      {message && <p role="status">{message}</p>}
     </form>
   );
 }
